@@ -6,6 +6,7 @@ import { enrollmentRouter } from '../modules/enrollment/enrollment.route';
 import { instructorRouter } from '../modules/instructor/instructor.route';
 import { paymentRouter } from '../modules/payment/payment.route';
 import { reviewRouter } from '../modules/review/review.route';
+import { statsRouter } from '../modules/stats/stats.route';
 import { userRouter } from '../modules/user/user.route';
 
 export const router: Router = Router();
@@ -25,6 +26,7 @@ const moduleRoutes: IModuleRoute[] = [
   { path: '/enrollments', route: enrollmentRouter },
   { path: '/payments', route: paymentRouter },
   { path: '/reviews', route: reviewRouter },
+  { path: '/stats', route: statsRouter },
 ];
 
 moduleRoutes.forEach((route) => {
