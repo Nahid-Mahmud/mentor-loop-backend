@@ -1,8 +1,11 @@
-import type { User } from '@prisma/client';
+import type { Prisma, User } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import StatusCodes from 'http-status-codes';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../errors/AppError';
 import type { TokenPayload } from '../../utils/jwt';
+import { escapeSearch, toPageMeta, toPageRange } from '../../utils/query';
+import type { UserQuery } from './user.validation';
 
 /** The user as the server keeps it in `req.user`. Leaves out the password hash. */
 export const toSessionUser = (user: User): Express.User => ({
@@ -52,4 +55,59 @@ const getUserFromToken = async (token: TokenPayload): Promise<Express.User> => {
   return toSessionUser(user);
 };
 
-export const UserService = { getUserFromToken };
+/** One page of the users that match the search and the role, newest first. */
+const getAll = async (query: UserQuery) => {
+  const contains = escapeSearch(query.search);
+  const where: Prisma.UserWhereInput = {
+    ...(query.role && { role: query.role }),
+    ...(contains && {
+      OR: [
+        { name: { contains, mode: 'insensitive' } },
+        { email: { contains, mode: 'insensitive' } },
+      ],
+    }),
+  };
+
+  const meta = toPageMeta(await prisma.user.count({ where }), query);
+  const users = await prisma.user.findMany({
+    where,
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    ...toPageRange(meta),
+  });
+
+  return { users: users.map(toPublicUser), meta };
+};
+
+/** Changes the role of another user, or blocks them. It applies to their next request. */
+const updateOther = async (
+  id: string,
+  data: Pick<Prisma.UserUpdateInput, 'role' | 'isBlocked'>,
+  adminId: string
+) => {
+  // Without this rule, the last admin could lock everyone out.
+  if (id === adminId) {
+    throw new AppError(
+      StatusCodes.FORBIDDEN,
+      'You cannot change your own role or block yourself.'
+    );
+  }
+
+  const user = await prisma.user
+    .update({ where: { id }, data })
+    .catch((error: unknown) => {
+      // Record not found
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new AppError(
+          StatusCodes.NOT_FOUND,
+          'This user no longer exists.'
+        );
+      }
+      throw error;
+    });
+  return toPublicUser(user);
+};
+
+export const UserService = { getUserFromToken, getAll, updateOther };

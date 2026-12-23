@@ -24,6 +24,8 @@ const corsOptions: CorsOptions = {
 app.use(httpLogger);
 app.use(helmet()); // Set security-related HTTP headers
 app.use(cors(corsOptions)); // Before the parsers, so their errors also get CORS headers
+// Stripe signs the exact bytes it sends, so this route must not parse them as JSON
+app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json()); // Parse incoming JSON requests
 app.use(cookieParser()); // Parse cookies from incoming requests
 

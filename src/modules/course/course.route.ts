@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { checkAuth } from '../../middlewares/checkAuth';
 import { validateRequest } from '../../middlewares/validateRequest';
+import { ReviewController } from '../review/review.controller';
+import { reviewSchema } from '../review/review.validation';
 import { CourseController } from './course.controller';
 import {
   courseQuerySchema,
@@ -46,3 +48,13 @@ courseRouter.put(
 );
 
 courseRouter.delete('/:id', instructorOnly, CourseController.remove);
+
+courseRouter.get('/:id/reviews', ReviewController.getAll);
+
+// A student has one review per course, so this creates it or updates it.
+courseRouter.put(
+  '/:id/reviews/mine',
+  checkAuth({ roles: ['STUDENT'] }),
+  validateRequest({ body: reviewSchema }),
+  ReviewController.save
+);

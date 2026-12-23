@@ -34,8 +34,8 @@ describe('GET /categories', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([
-      { id: expect.any(String), ...design },
-      { id: expect.any(String), ...data },
+      { id: expect.any(String), ...design, courseCount: 0 },
+      { id: expect.any(String), ...data, courseCount: 0 },
     ]);
   });
 });
@@ -69,7 +69,11 @@ describe('POST /categories', () => {
     const res = await create({ name: ' Data ', topics: ' SQL and Python ' });
 
     expect(res.status).toBe(201);
-    expect(res.body.data).toEqual({ id: expect.any(String), ...data });
+    expect(res.body.data).toEqual({
+      id: expect.any(String),
+      ...data,
+      courseCount: 0,
+    });
   });
 
   it.each([
@@ -98,7 +102,12 @@ describe('PUT /categories/:id', () => {
 
     const sameName = await update(id, { ...data, topics: 'Charts' });
     expect(sameName.status).toBe(200);
-    expect(sameName.body.data).toEqual({ id, name: 'Data', topics: 'Charts' });
+    expect(sameName.body.data).toEqual({
+      id,
+      name: 'Data',
+      topics: 'Charts',
+      courseCount: 0,
+    });
 
     const newCase = await update(id, { ...data, name: 'DATA' });
     expect(newCase.status).toBe(200);

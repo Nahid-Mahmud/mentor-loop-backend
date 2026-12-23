@@ -5,29 +5,35 @@ import sendResponse from '../../utils/sendResponse';
 import { CategoryService } from './category.service';
 
 const getAll = catchAsync(async (_req: Request, res: Response) => {
+  const data = await CategoryService.getAll();
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Categories retrieved successfully',
-    data: await CategoryService.getAll(),
+    data,
   });
 });
 
 const create = catchAsync(async (req: Request, res: Response) => {
+  const data = await CategoryService.create(req.body);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.CREATED,
     message: 'Category created successfully',
-    data: await CategoryService.create(req.body),
+    data,
   });
 });
 
 const update = catchAsync(async (req: Request, res: Response) => {
+  const data = await CategoryService.update(req.params.id as string, req.body);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Category updated successfully',
-    data: await CategoryService.update(req.params.id as string, req.body),
+    data,
   });
 });
 

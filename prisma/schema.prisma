@@ -7,25 +7,27 @@ datasource db {
 }
 
 model User {
-  id              String      @id @default(uuid())
-  email           String      @unique
+  id              String       @id @default(uuid())
+  email           String       @unique
   // Empty for accounts that only log in with Google
   password        String?
   // Set once a Google login or a password reset proves who owns the email
   emailVerifiedAt DateTime?
   // Every JWT holds this number. Increasing it logs the user out everywhere
-  tokenVersion    Int         @default(0)
+  tokenVersion    Int          @default(0)
   name            String
-  role            UserRole    @default(STUDENT)
-  isBlocked       Boolean     @default(false)
+  role            UserRole     @default(STUDENT)
+  isBlocked       Boolean      @default(false)
   // Shown on instructor profiles
   expertise       String?
   bio             String?
   accounts        Account[]
   tokens          AuthToken[]
   courses         Course[]
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  enrollments     Enrollment[]
+  reviews         Review[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@index([role])
   @@map("user")
@@ -100,6 +102,8 @@ model Course {
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   instructorId   String
   instructor     User            @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  enrollments    Enrollment[]
+  reviews        Review[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -118,6 +122,59 @@ model SessionLink {
 
   @@id([courseId, sessionNumber])
   @@map("session_link")
+}
+
+// Holds one seat of the course, unless it is cancelled.
+// An index in the database allows only one per student and course that is not cancelled
+model Enrollment {
+  id        String           @id @default(uuid())
+  studentId String
+  student   User             @relation(fields: [studentId], references: [id], onDelete: NoAction)
+  // Empty when the instructor deleted the course after the student cancelled
+  courseId  String?
+  course    Course?          @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  status    EnrollmentStatus @default(PENDING)
+  payment   Payment?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([studentId])
+  @@index([courseId])
+  @@map("enrollment")
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  enrollmentId      String        @unique
+  enrollment        Enrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  // Whole US dollars, saved here because the course price can change later
+  amount            Int
+  status            PaymentStatus @default(PENDING)
+  // The latest Stripe Checkout page made for this payment
+  checkoutSessionId String?       @unique
+  // The Stripe payment id. Empty until the student pays
+  transactionId     String?       @unique
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@map("payment")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // A check in the database keeps this between 1 and 5
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+  @@map("review")
 }
 
 enum UserRole {
@@ -153,4 +210,17 @@ enum Weekday {
   FRIDAY
   SATURDAY
   SUNDAY
+}
+
+enum EnrollmentStatus {
+  PENDING
+  PAID
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
 }

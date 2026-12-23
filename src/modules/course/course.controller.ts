@@ -24,64 +24,79 @@ const getAll = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getOne = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.getOne(req.params.id as string);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Course retrieved successfully',
-    data: await CourseService.getOne(req.params.id as string),
+    data,
   });
 });
 
 const getAllMine = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.getAllMine(userId(req));
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Courses retrieved successfully',
-    data: await CourseService.getAllMine(userId(req)),
+    data,
   });
 });
 
 const getOneMine = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.getOneMine(
+    req.params.id as string,
+    userId(req)
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Course retrieved successfully',
-    data: await CourseService.getOneMine(req.params.id as string, userId(req)),
+    data,
   });
 });
 
 const create = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.create(req.body, userId(req));
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.CREATED,
     message: 'Course created successfully',
-    data: await CourseService.create(req.body, userId(req)),
+    data,
   });
 });
 
 const update = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.update(
+    req.params.id as string,
+    req.body,
+    userId(req)
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Course updated successfully',
-    data: await CourseService.update(
-      req.params.id as string,
-      req.body,
-      userId(req)
-    ),
+    data,
   });
 });
 
 const updateMeetingLink = catchAsync(async (req: Request, res: Response) => {
+  const data = await CourseService.updateMeetingLink(
+    req.params.id as string,
+    req.body,
+    userId(req)
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Meeting link updated successfully',
-    data: await CourseService.updateMeetingLink(
-      req.params.id as string,
-      req.body,
-      userId(req)
-    ),
+    data,
   });
 });
 
