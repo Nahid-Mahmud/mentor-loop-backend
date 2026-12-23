@@ -1,5 +1,5 @@
 ---
-name: skill-selector
+name: select-skill
 description: >
   Analyze task requirements, inspect all available skills in the workspace and plugins,
   and select single or multiple relevant skills needed to complete the task.
@@ -7,7 +7,7 @@ description: >
   apply, or when prompted to pick, find, or select skills.
 ---
 
-# Skill Selector
+# Select Skill
 
 Systematic workflow to evaluate task requirements, discover available skills, and select single or multiple skills to guide task execution.
 
@@ -21,6 +21,14 @@ Systematic workflow to evaluate task requirements, discover available skills, an
 ---
 
 ## Selection Workflow
+
+### 0. Load Caveman First (Mandatory)
+
+Before any other step, load the `caveman` skill in its default (full) mode, using the Skill tool if available, otherwise by reading `.agents/skills/caveman/SKILL.md`.
+
+- Do this every time, even when no other skill matches the task.
+- Already active in this session: keep it on, do not reload. If `ultracave` or `megacave` is active, keep that mode.
+- User said "stop caveman" or "normal mode" in this session: respect it, skip this step.
 
 ### 1. Analyze Task Requirements
 
@@ -52,7 +60,7 @@ Apply selection rules:
   - _Example:_ Adding Google login requires:
     `passport-js` (strategy) + `database-design` (account table) + `prisma-cli` (migrate).
 - **Rule of Specificity:** Prefer narrower, repo-tailored skills over generic skills.
-- **Communication Mode:** Always retain active communication skills (e.g., `caveman`).
+- **Communication Mode:** `caveman` is always selected (see step 0) and does not count as a task skill match.
 
 ### 4. Load Selected Skills
 
