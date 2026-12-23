@@ -3,6 +3,7 @@ import { authRouter } from '../modules/auth/auth.route';
 import { categoryRouter } from '../modules/category/category.route';
 import { courseRouter } from '../modules/course/course.route';
 import { instructorRouter } from '../modules/instructor/instructor.route';
+import { paymentRouter } from '../modules/payment/payment.route';
 import { userRouter } from '../modules/user/user.route';
 
 export const router: Router = Router();
@@ -19,6 +20,7 @@ const moduleRoutes: IModuleRoute[] = [
   { path: '/categories', route: categoryRouter },
   { path: '/courses', route: courseRouter },
   { path: '/instructors', route: instructorRouter },
+  { path: '/payments', route: paymentRouter },
 ];
 
 moduleRoutes.forEach((route) => {

@@ -23,12 +23,13 @@ export const withInstructor = {
   instructor: { select: { id: true, name: true } },
 } satisfies Prisma.CourseInclude;
 
-const withLinks = {
+export const withLinks = {
   ...withInstructor,
   sessionLinks: { orderBy: { sessionNumber: 'asc' } },
 } satisfies Prisma.CourseInclude;
 
-const toDateText = (date: Date) => date.toISOString().slice(0, 10);
+/** Year, month and day, such as "2026-11-03". */
+export const toDateText = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
  * The course as everyone sees it. Matches the `Course` type in the frontend.
@@ -55,17 +56,19 @@ export const toPublicCourse = (course: WithInstructor) => ({
   instructor: { id: course.instructor.id, name: course.instructor.name },
 });
 
-/** The course as its own instructor sees it, with the private links. */
-const toOwnCourse = (
-  course: WithInstructor & { sessionLinks: SessionLink[] }
-) => ({
-  ...toPublicCourse(course),
+/** The private links. Only the instructor and paid students may see them. */
+export const toLinks = (course: Course & { sessionLinks: SessionLink[] }) => ({
   meetingLink: course.meetingLink ?? '',
   /** Links by session number, for sessions that do not use the course link. */
   sessionLinks: Object.fromEntries(
     course.sessionLinks.map(({ sessionNumber, link }) => [sessionNumber, link])
   ),
 });
+
+/** The course as its own instructor sees it, with the private links. */
+const toOwnCourse = (
+  course: WithInstructor & { sessionLinks: SessionLink[] }
+) => ({ ...toPublicCourse(course), ...toLinks(course) });
 
 /** The database values that come straight from the form. Leaves out the seats. */
 export const toCourseData = (input: CourseInput) => ({
@@ -87,7 +90,7 @@ export const toCourseData = (input: CourseInput) => ({
   categoryId: input.category,
 });
 
-const courseNotFound = () =>
+export const courseNotFound = () =>
   new AppError(StatusCodes.NOT_FOUND, 'This course no longer exists.');
 
 const assertNotInPast = (startDate: string) => {
