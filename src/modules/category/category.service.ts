@@ -1,16 +1,28 @@
-import type { Category } from '@prisma/client';
+import type { Category, Prisma } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import StatusCodes from 'http-status-codes';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../errors/AppError';
+import { publicCourseFilter } from '../course/course.service';
 import type { CategoryInput } from './category.validation';
 
 /** The category as the API returns it. The frontend adds the color. */
-const toPublicCategory = ({ id, name, topics }: Category) => ({
+const toPublicCategory = ({
   id,
   name,
   topics,
+  _count,
+}: Category & { _count: { courses: number } }) => ({
+  id,
+  name,
+  topics,
+  courseCount: _count.courses,
 });
+
+/** Counts the courses that everyone can see. */
+const withCourseCount = {
+  _count: { select: { courses: { where: publicCourseFilter } } },
+} satisfies Prisma.CategoryInclude;
 
 /** Names that differ only in letter case get the same key, and keys are unique. */
 export const toNameKey = (name: string) => name.toLowerCase();
@@ -45,6 +57,7 @@ const throwCategoryError = (error: unknown): never => {
 
 const getAll = async () => {
   const categories = await prisma.category.findMany({
+    include: withCourseCount,
     orderBy: { createdAt: 'asc' },
   });
   return categories.map(toPublicCategory);
@@ -52,7 +65,10 @@ const getAll = async () => {
 
 const create = async ({ name, topics }: CategoryInput) => {
   const category = await prisma.category
-    .create({ data: { name, nameKey: toNameKey(name), topics } })
+    .create({
+      data: { name, nameKey: toNameKey(name), topics },
+      include: withCourseCount,
+    })
     .catch(throwCategoryError);
   return toPublicCategory(category);
 };
@@ -62,6 +78,7 @@ const update = async (id: string, { name, topics }: CategoryInput) => {
     .update({
       where: { id },
       data: { name, nameKey: toNameKey(name), topics },
+      include: withCourseCount,
     })
     .catch(throwCategoryError);
   return toPublicCategory(category);
