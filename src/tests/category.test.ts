@@ -1,21 +1,11 @@
-import type { UserRole } from '@prisma/client';
 import request from 'supertest';
 import { app } from '../app';
 import { prisma } from '../config/prisma';
-import { createTokens } from '../utils/jwt';
+import { clearDatabase, courseBody, logInAs } from './helpers';
 
 const url = '/api/v1/categories';
 const data = { name: 'Data', topics: 'SQL and Python' };
 const design = { name: 'Design', topics: 'Interfaces' };
-
-/** Creates a user with this role and returns their login cookie. */
-const logInAs = async (role: UserRole) => {
-  const user = await prisma.user.create({
-    data: { name: 'Test User', role, email: `${role}@example.com` },
-  });
-  const { accessToken } = createTokens({ id: user.id, tokenVersion: 0 });
-  return `access_token=${accessToken}`;
-};
 
 let admin: string;
 
@@ -25,11 +15,6 @@ const update = (id: string, body: object, cookie = admin) =>
   request(app).put(`${url}/${id}`).set('Cookie', cookie).send(body);
 const remove = (id: string, cookie = admin) =>
   request(app).delete(`${url}/${id}`).set('Cookie', cookie);
-
-const clearDatabase = async () => {
-  await prisma.category.deleteMany();
-  await prisma.user.deleteMany();
-};
 
 beforeEach(async () => {
   await clearDatabase();
@@ -149,5 +134,21 @@ describe('DELETE /categories/:id', () => {
     const again = await remove(id);
     expect(again.status).toBe(404);
     expect(again.body.message).toBe('This category no longer exists.');
+  });
+
+  it('refuses to delete a category that has courses', async () => {
+    const { id } = (await create(data)).body.data;
+    const course = await request(app)
+      .post('/api/v1/courses')
+      .set('Cookie', await logInAs('INSTRUCTOR'))
+      .send(courseBody(id));
+    expect(course.status).toBe(201);
+
+    const res = await remove(id);
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe(
+      'This category has courses, so you cannot delete it.'
+    );
+    expect(await prisma.category.count()).toBe(1);
   });
 });

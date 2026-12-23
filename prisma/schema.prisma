@@ -23,6 +23,7 @@ model User {
   bio             String?
   accounts        Account[]
   tokens          AuthToken[]
+  courses         Course[]
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -65,10 +66,58 @@ model Category {
   nameKey   String   @unique
   // A short line of examples, shown on the home page
   topics    String
+  courses   Course[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("category")
+}
+
+model Course {
+  id             String          @id @default(uuid())
+  title          String
+  // HTML from the course editor, cleaned by the server before it is saved
+  description    String
+  // What a student can do after the course, also as HTML
+  outcomes       String
+  level          CourseLevel
+  // Whole US dollars
+  price          Int
+  totalSeats     Int
+  // A check in the database keeps this between 0 and totalSeats
+  seatsLeft      Int
+  platform       MeetingPlatform
+  startDate      DateTime        @db.Date
+  days           Weekday[]
+  // In UTC, on a 24-hour clock, such as "19:00"
+  startTime      String
+  sessionMinutes Int
+  sessionCount   Int
+  // Private. Used for every session without its own link
+  meetingLink    String?
+  sessionLinks   SessionLink[]
+  categoryId     String
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  instructorId   String
+  instructor     User            @relation(fields: [instructorId], references: [id], onDelete: NoAction)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([categoryId])
+  @@index([instructorId])
+  @@map("course")
+}
+
+// A private link for one session. It replaces the course link
+model SessionLink {
+  courseId      String
+  course        Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // The first session is number 1
+  sessionNumber Int
+  link          String
+
+  @@id([courseId, sessionNumber])
+  @@map("session_link")
 }
 
 enum UserRole {
@@ -83,4 +132,25 @@ enum AuthProvider {
 
 enum AuthTokenType {
   PASSWORD_RESET
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum MeetingPlatform {
+  ZOOM
+  GOOGLE_MEET
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
 }
