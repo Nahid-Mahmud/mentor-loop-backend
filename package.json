@@ -40,8 +40,8 @@
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
-    "sanitize-html": "^2.19.0",
     "stripe": "^23.4.0",
+    "xss": "^1.0.17",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -57,7 +57,6 @@
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-local": "^1.0.38",
     "@types/pg": "^8.23.1",
-    "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "husky": "^9.1.7",

@@ -279,6 +279,20 @@ describe('POST /courses', () => {
     );
   });
 
+  it.each([
+    ['a hidden scheme', '<a href="&#106;avascript:x()">A</a>', null],
+    ['a data link', '<a href="data:text/html,x">A</a>', null],
+    ['an email link', '<a href="mailto:a@b.com">A</a>', 'mailto:a@b.com'],
+    ['an unclosed link', '<a href="https://a.com">A', 'https://a.com'],
+    ['a stray closing tag', '</td><a href="/a">A</a></p>', '/a'],
+  ])('cleans %s', async (_name, outcomes, href) => {
+    const res = await create({ outcomes });
+    expect(res.status).toBe(201);
+    expect(res.body.data.outcomes).toBe(
+      `<a${href ? ` href="${href}"` : ''} rel="nofollow noopener">A</a>`
+    );
+  });
+
   it('ignores an instructor or free seats sent by the client', async () => {
     const res = await create({ instructorId: 'someone', seatsLeft: 1 });
     expect(res.status).toBe(201);
