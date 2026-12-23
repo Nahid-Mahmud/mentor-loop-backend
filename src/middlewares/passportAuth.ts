@@ -35,7 +35,7 @@ const STATE_COOKIE = 'oauth_state';
 const stateCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: envVariables.NODE_ENV === 'production',
-  sameSite: 'lax',
+  sameSite: 'none',
   path: '/api/v1/auth/google',
 };
 
