@@ -8,29 +8,35 @@ import { InstructorService } from './instructor.service';
 const userId = (req: Request) => (req.user as Express.User).id;
 
 const getAll = catchAsync(async (_req: Request, res: Response) => {
+  const data = await InstructorService.getAll();
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Instructors retrieved successfully',
-    data: await InstructorService.getAll(),
+    data,
   });
 });
 
 const getMe = catchAsync(async (req: Request, res: Response) => {
+  const data = await InstructorService.getMe(userId(req));
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Profile retrieved successfully',
-    data: await InstructorService.getMe(userId(req)),
+    data,
   });
 });
 
 const updateMe = catchAsync(async (req: Request, res: Response) => {
+  const data = await InstructorService.updateMe(userId(req), req.body);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Profile updated successfully',
-    data: await InstructorService.updateMe(userId(req), req.body),
+    data,
   });
 });
 

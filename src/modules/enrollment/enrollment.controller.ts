@@ -8,44 +8,52 @@ import { EnrollmentService } from './enrollment.service';
 const student = (req: Request) => req.user as Express.User;
 
 const getAllMine = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.getAllMine(student(req).id);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Enrollments retrieved successfully',
-    data: await EnrollmentService.getAllMine(student(req).id),
+    data,
   });
 });
 
 const getSummary = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.getSummary(student(req).id);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Summary retrieved successfully',
-    data: await EnrollmentService.getSummary(student(req).id),
+    data,
   });
 });
 
 const getMineByCourse = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.getMineByCourse(
+    req.params.courseId as string,
+    student(req).id
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Enrollment retrieved successfully',
-    data: await EnrollmentService.getMineByCourse(
-      req.params.courseId as string,
-      student(req).id
-    ),
+    data,
   });
 });
 
 const getOneMine = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.getOneMine(
+    req.params.id as string,
+    student(req).id
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Enrollment retrieved successfully',
-    data: await EnrollmentService.getOneMine(
-      req.params.id as string,
-      student(req).id
-    ),
+    data,
   });
 });
 
@@ -66,38 +74,44 @@ const create = catchAsync(async (req: Request, res: Response) => {
 });
 
 const checkout = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.checkout(
+    req.params.id as string,
+    student(req)
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Checkout started successfully',
-    data: await EnrollmentService.checkout(
-      req.params.id as string,
-      student(req)
-    ),
+    data,
   });
 });
 
 const confirmPayment = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.confirmPayment(
+    req.params.id as string,
+    student(req).id
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Payment status retrieved successfully',
-    data: await EnrollmentService.confirmPayment(
-      req.params.id as string,
-      student(req).id
-    ),
+    data,
   });
 });
 
 const cancel = catchAsync(async (req: Request, res: Response) => {
+  const data = await EnrollmentService.cancel(
+    req.params.id as string,
+    student(req).id
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: 'Enrollment cancelled successfully',
-    data: await EnrollmentService.cancel(
-      req.params.id as string,
-      student(req).id
-    ),
+    data,
   });
 });
 
