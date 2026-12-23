@@ -2,12 +2,15 @@ import type { UserRole } from '@prisma/client';
 
 declare global {
   namespace Express {
+    /** The logged-in user in `req.user`. */
     interface User {
       id: string;
-      email?: string;
-      role?: UserRole;
-      name?: string;
-      isBlocked?: boolean;
+      email: string;
+      name: string;
+      role: UserRole;
+      isBlocked: boolean;
+      tokenVersion: number;
+      createdAt: Date;
     }
   }
 }
