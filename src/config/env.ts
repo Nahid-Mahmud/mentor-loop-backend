@@ -7,6 +7,23 @@ interface EnvVariables {
   DATABASE_URL: string;
   NODE_ENV: 'development' | 'production' | 'test';
   FRONTEND_URL: string;
+  BCRYPT_SALT_ROUNDS: number;
+  ACCESS_TOKEN_JWT_SECRET: string;
+  ACCESS_TOKEN_JWT_EXPIRATION: string;
+  REFRESH_TOKEN_JWT_SECRET: string;
+  REFRESH_TOKEN_JWT_EXPIRATION: string;
+  FORGET_PASSWORD_TOKEN_JWT_SECRET: string;
+  FORGET_PASSWORD_TOKEN_JWT_EXPIRATION: string;
+  // Google login is off until both are set
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_CALLBACK_URL: string;
+  // Password reset emails are off until all of these are set
+  SMTP_HOST?: string;
+  SMTP_PORT: number;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  MAIL_FROM?: string;
   LOG_LEVEL?:
     'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
 }
@@ -17,6 +34,12 @@ const loadEnvVariable = (): EnvVariables => {
     'DATABASE_URL',
     'NODE_ENV',
     'FRONTEND_URL',
+    'ACCESS_TOKEN_JWT_SECRET',
+    'ACCESS_TOKEN_JWT_EXPIRATION',
+    'REFRESH_TOKEN_JWT_SECRET',
+    'REFRESH_TOKEN_JWT_EXPIRATION',
+    'FORGET_PASSWORD_TOKEN_JWT_SECRET',
+    'FORGET_PASSWORD_TOKEN_JWT_EXPIRATION',
   ];
 
   requiredEnvVariables.forEach((key) => {
@@ -24,6 +47,16 @@ const loadEnvVariable = (): EnvVariables => {
       throw new Error(`Missing required environment variable: ${key}`);
     }
   });
+
+  // With a shared secret, one kind of token would also work as another kind.
+  const jwtSecrets = new Set([
+    process.env.ACCESS_TOKEN_JWT_SECRET,
+    process.env.REFRESH_TOKEN_JWT_SECRET,
+    process.env.FORGET_PASSWORD_TOKEN_JWT_SECRET,
+  ]);
+  if (jwtSecrets.size < 3) {
+    throw new Error('The three *_JWT_SECRET variables must all be different');
+  }
 
   let databaseUrl = process.env.DATABASE_URL as string;
 
@@ -39,6 +72,27 @@ const loadEnvVariable = (): EnvVariables => {
     DATABASE_URL: databaseUrl,
     NODE_ENV: process.env.NODE_ENV as EnvVariables['NODE_ENV'],
     FRONTEND_URL: process.env.FRONTEND_URL as string,
+    BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
+    ACCESS_TOKEN_JWT_SECRET: process.env.ACCESS_TOKEN_JWT_SECRET as string,
+    ACCESS_TOKEN_JWT_EXPIRATION: process.env
+      .ACCESS_TOKEN_JWT_EXPIRATION as string,
+    REFRESH_TOKEN_JWT_SECRET: process.env.REFRESH_TOKEN_JWT_SECRET as string,
+    REFRESH_TOKEN_JWT_EXPIRATION: process.env
+      .REFRESH_TOKEN_JWT_EXPIRATION as string,
+    FORGET_PASSWORD_TOKEN_JWT_SECRET: process.env
+      .FORGET_PASSWORD_TOKEN_JWT_SECRET as string,
+    FORGET_PASSWORD_TOKEN_JWT_EXPIRATION: process.env
+      .FORGET_PASSWORD_TOKEN_JWT_EXPIRATION as string,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    GOOGLE_CALLBACK_URL:
+      process.env.GOOGLE_CALLBACK_URL ||
+      `http://localhost:${process.env.PORT}/api/v1/auth/google/callback`,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    MAIL_FROM: process.env.MAIL_FROM,
     LOG_LEVEL: process.env.LOG_LEVEL as EnvVariables['LOG_LEVEL'],
   };
 };

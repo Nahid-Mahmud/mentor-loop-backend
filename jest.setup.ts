@@ -19,3 +19,14 @@ if (process.env.TEST_DB_URI === process.env.DATABASE_URL) {
     'Refusing to run tests: TEST_DB_URI is identical to DATABASE_URL. Point TEST_DB_URI at a separate database so tests cannot wipe real data.'
   );
 }
+
+// Fixed values, so tests never use real Google or email credentials.
+process.env.ACCESS_TOKEN_JWT_SECRET = 'test-access-secret';
+process.env.REFRESH_TOKEN_JWT_SECRET = 'test-refresh-secret';
+process.env.FORGET_PASSWORD_TOKEN_JWT_SECRET = 'test-reset-secret';
+process.env.ACCESS_TOKEN_JWT_EXPIRATION = '10d';
+process.env.REFRESH_TOKEN_JWT_EXPIRATION = '30d';
+process.env.FORGET_PASSWORD_TOKEN_JWT_EXPIRATION = '10m';
+process.env.BCRYPT_SALT_ROUNDS = '4';
+process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
