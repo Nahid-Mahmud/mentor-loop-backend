@@ -38,3 +38,6 @@ app.get('/', (_req, res) => {
 
 app.use(notFound);
 app.use(globalErrorHandler);
+
+// Vercel runs this default export as a serverless function
+export default app;

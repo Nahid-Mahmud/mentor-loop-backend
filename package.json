@@ -2,6 +2,7 @@
   "name": "mentor-loop-backend",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "description": "MentorLoop Backend",
   "main": "dist/server.js",
   "scripts": {
