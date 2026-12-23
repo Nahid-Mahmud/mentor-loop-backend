@@ -13,8 +13,9 @@ export const logInAs = async (
   return `access_token=${accessToken}`;
 };
 
-/** Courses go first, because they point to categories and users. */
+/** Enrollments and courses go first, because they point to the other tables. */
 export const clearDatabase = async () => {
+  await prisma.enrollment.deleteMany();
   await prisma.course.deleteMany();
   await prisma.category.deleteMany();
   await prisma.user.deleteMany();
