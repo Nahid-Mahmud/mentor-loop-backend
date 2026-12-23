@@ -3,6 +3,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import StatusCodes from 'http-status-codes';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../errors/AppError';
+import { toPageMeta, toPageRange } from '../../utils/query';
 import {
   courseNotFound,
   publicCourseFilter,
@@ -12,6 +13,7 @@ import {
   withLinks,
 } from '../course/course.service';
 import { PaymentService } from '../payment/payment.service';
+import type { CourseEnrollmentQuery } from './enrollment.validation';
 
 const withDetails = {
   course: { include: withLinks },
@@ -238,6 +240,66 @@ const cancel = async (id: string, studentId: string) => {
   return getOneMine(id, studentId);
 };
 
+/** One page of the enrollments in the instructor's own courses, newest first. */
+const getAllForInstructor = async (
+  instructorId: string,
+  query: CourseEnrollmentQuery
+) => {
+  const where: Prisma.EnrollmentWhereInput = {
+    course: { instructorId, ...(query.course && { id: query.course }) },
+  };
+
+  const meta = toPageMeta(await prisma.enrollment.count({ where }), query);
+  const enrollments = await prisma.enrollment.findMany({
+    where,
+    include: {
+      course: { select: { id: true, title: true } },
+      student: { select: { id: true, name: true } },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    ...toPageRange(meta),
+  });
+
+  return {
+    enrollments: enrollments.map(
+      ({ id, status, createdAt, course, student }) => ({
+        id,
+        status: status.toLowerCase(),
+        enrolledAt: toDateText(createdAt),
+        course,
+        student,
+      })
+    ),
+    meta,
+  };
+};
+
+/**
+ * Marks paid enrollments in the instructor's own courses as completed.
+ * If one of them cannot change, none do.
+ */
+const completeAll = async (ids: string[], instructorId: string) => {
+  const uniqueIds = [...new Set(ids)];
+  const own = { id: { in: uniqueIds }, course: { instructorId } };
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.enrollment.updateMany({
+      where: { ...own, status: 'PAID' },
+      data: { status: 'COMPLETED' },
+    });
+    if (count === uniqueIds.length) return;
+
+    // An error undoes the update above. This finds out which one to show.
+    if ((await tx.enrollment.count({ where: own })) < uniqueIds.length) {
+      throw enrollmentNotFound();
+    }
+    throw new AppError(
+      StatusCodes.CONFLICT,
+      'Only a paid enrollment can be marked as completed.'
+    );
+  });
+};
+
 export const EnrollmentService = {
   getAllMine,
   getOneMine,
@@ -247,4 +309,6 @@ export const EnrollmentService = {
   checkout,
   confirmPayment,
   cancel,
+  getAllForInstructor,
+  completeAll,
 };
