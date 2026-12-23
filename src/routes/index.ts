@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authRouter } from '../modules/auth/auth.route';
 import { categoryRouter } from '../modules/category/category.route';
 import { courseRouter } from '../modules/course/course.route';
+import { instructorRouter } from '../modules/instructor/instructor.route';
 import { userRouter } from '../modules/user/user.route';
 
 export const router: Router = Router();
@@ -17,6 +18,7 @@ const moduleRoutes: IModuleRoute[] = [
   { path: '/users', route: userRouter },
   { path: '/categories', route: categoryRouter },
   { path: '/courses', route: courseRouter },
+  { path: '/instructors', route: instructorRouter },
 ];
 
 moduleRoutes.forEach((route) => {
