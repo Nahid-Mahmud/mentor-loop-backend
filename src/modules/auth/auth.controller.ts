@@ -11,7 +11,7 @@ import { AuthService } from './auth.service';
 const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: envVariables.NODE_ENV === 'production',
-  sameSite: 'none',
+  sameSite: 'lax',
   path: '/',
 };
 
