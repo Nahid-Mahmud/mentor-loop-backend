@@ -20,7 +20,7 @@ if (process.env.TEST_DB_URI === process.env.DATABASE_URL) {
   );
 }
 
-// Fixed values, so tests never use real Google or email credentials.
+// Fixed values, so tests never use real Google, email or Stripe credentials.
 process.env.ACCESS_TOKEN_JWT_SECRET = 'test-access-secret';
 process.env.REFRESH_TOKEN_JWT_SECRET = 'test-refresh-secret';
 process.env.FORGET_PASSWORD_TOKEN_JWT_SECRET = 'test-reset-secret';
@@ -30,3 +30,5 @@ process.env.FORGET_PASSWORD_TOKEN_JWT_EXPIRATION = '10m';
 process.env.BCRYPT_SALT_ROUNDS = '4';
 process.env.GOOGLE_CLIENT_ID = 'test-client-id';
 process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
+process.env.STRIPE_SECRET_KEY = 'sk_test_fake';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_fake';

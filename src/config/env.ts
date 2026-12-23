@@ -24,6 +24,9 @@ interface EnvVariables {
   SMTP_USER?: string;
   SMTP_PASS?: string;
   MAIL_FROM?: string;
+  // Payments are off until the key is set. The webhook also needs its secret
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
   LOG_LEVEL?:
     'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
 }
@@ -93,6 +96,8 @@ const loadEnvVariable = (): EnvVariables => {
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
     MAIL_FROM: process.env.MAIL_FROM,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     LOG_LEVEL: process.env.LOG_LEVEL as EnvVariables['LOG_LEVEL'],
   };
 };
