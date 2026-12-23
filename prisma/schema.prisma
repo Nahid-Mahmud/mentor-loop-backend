@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Auth {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  // Empty for accounts that only log in with Google
+  password  String?
+  user      User?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("auth")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  authId    String   @unique
+  auth      Auth     @relation(fields: [authId], references: [id], onDelete: Cascade)
+  name      String
+  role      UserRole @default(STUDENT)
+  isBlocked Boolean  @default(false)
+  // Shown on instructor profiles
+  expertise String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@map("user")
+}
+
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
