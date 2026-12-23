@@ -6,37 +6,68 @@ datasource db {
   provider = "postgresql"
 }
 
-model Auth {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  // Empty for accounts that only log in with Google
-  password  String?
-  user      User?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("auth")
-}
-
 model User {
-  id        String   @id @default(uuid())
-  authId    String   @unique
-  auth      Auth     @relation(fields: [authId], references: [id], onDelete: Cascade)
-  name      String
-  role      UserRole @default(STUDENT)
-  isBlocked Boolean  @default(false)
+  id              String      @id @default(uuid())
+  email           String      @unique
+  // Empty for accounts that only log in with Google
+  password        String?
+  // Set once a Google login or a password reset proves who owns the email
+  emailVerifiedAt DateTime?
+  // Every JWT holds this number. Increasing it logs the user out everywhere
+  tokenVersion    Int         @default(0)
+  name            String
+  role            UserRole    @default(STUDENT)
+  isBlocked       Boolean     @default(false)
   // Shown on instructor profiles
-  expertise String?
-  bio       String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  expertise       String?
+  bio             String?
+  accounts        Account[]
+  tokens          AuthToken[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   @@index([role])
   @@map("user")
+}
+
+model Account {
+  id                String       @id @default(uuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          AuthProvider
+  providerAccountId String
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model AuthToken {
+  id         String        @id @default(uuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       AuthTokenType
+  tokenHash  String        @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([userId, type])
+  @@map("auth_token")
 }
 
 enum UserRole {
   STUDENT
   INSTRUCTOR
   ADMIN
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+enum AuthTokenType {
+  PASSWORD_RESET
 }

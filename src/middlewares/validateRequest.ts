@@ -15,18 +15,12 @@ export const validateRequest =
         req.body = schema.body.parse(req.body);
       }
       if (schema.query) {
-        const parsedQuery = schema.query.parse(req.query) as Record<
-          string,
-          unknown
-        >;
-        const query = req.query as Record<string, unknown>;
-        // Express 5 exposes req.query via a getter with no setter,
-        // so it must be mutated in place rather than reassigned.
-        Object.keys(query).forEach((key) => {
-          // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-          delete query[key];
+        Object.defineProperty(req, 'query', {
+          value: schema.query.parse(req.query),
+          writable: true,
+          configurable: true,
+          enumerable: true,
         });
-        Object.assign(query, parsedQuery);
       }
       if (schema.params) {
         req.params = schema.params.parse(req.params) as typeof req.params;
