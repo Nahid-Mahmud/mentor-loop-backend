@@ -88,9 +88,7 @@ const loadEnvVariable = (): EnvVariables => {
       .FORGET_PASSWORD_TOKEN_JWT_EXPIRATION as string,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    GOOGLE_CALLBACK_URL:
-      process.env.GOOGLE_CALLBACK_URL ||
-      `http://localhost:${process.env.PORT}/api/v1/auth/google/callback`,
+    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL as string,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
     SMTP_USER: process.env.SMTP_USER,
