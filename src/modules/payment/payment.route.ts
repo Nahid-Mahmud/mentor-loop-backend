@@ -13,5 +13,12 @@ paymentRouter.get(
   PaymentController.getAllMine
 );
 
+paymentRouter.get(
+  '/',
+  checkAuth({ roles: ['ADMIN'] }),
+  validateRequest({ query: paymentQuerySchema }),
+  PaymentController.getAll
+);
+
 // Stripe calls this, so there is no login. The signature proves who sent it.
 paymentRouter.post('/webhook', PaymentController.webhook);

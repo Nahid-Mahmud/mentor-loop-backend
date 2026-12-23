@@ -1,4 +1,4 @@
-import type { Payment } from '@prisma/client';
+import type { Payment, Prisma } from '@prisma/client';
 import StatusCodes from 'http-status-codes';
 import type Stripe from 'stripe';
 import envVariables from '../../config/env';
@@ -6,6 +6,7 @@ import { logger } from '../../config/logger';
 import { prisma } from '../../config/prisma';
 import { callStripe, stripe } from '../../config/stripe';
 import { AppError } from '../../errors/AppError';
+import { toPageMeta, toPageRange } from '../../utils/query';
 import { toDateText } from '../course/course.service';
 import type { PaymentQuery } from './payment.validation';
 
@@ -178,39 +179,61 @@ const handleWebhook = async (body: Buffer, signature: string) => {
   }
 };
 
-/** One page of the student's payments, newest first. */
-const getAllMine = async (studentId: string, query: PaymentQuery) => {
-  const where = { enrollment: { studentId } };
-
-  const total = await prisma.payment.count({ where });
-  const totalPages = Math.max(1, Math.ceil(total / query.limit));
-  // A page past the end shows the last page.
-  const page = Math.min(query.page, totalPages);
-
+/** One page of the payments that match, newest first. */
+const getPage = async (
+  where: Prisma.PaymentWhereInput,
+  query: PaymentQuery
+) => {
+  const meta = toPageMeta(await prisma.payment.count({ where }), query);
   const payments = await prisma.payment.findMany({
     where,
     include: {
       enrollment: {
-        select: { course: { select: { id: true, title: true } } },
+        select: {
+          course: { select: { id: true, title: true } },
+          student: { select: { id: true, name: true } },
+        },
       },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-    skip: (page - 1) * query.limit,
-    take: query.limit,
+    ...toPageRange(meta),
   });
+  return { payments, meta };
+};
 
+type PaymentWithDetails = Awaited<
+  ReturnType<typeof getPage>
+>['payments'][number];
+
+const toPublicPayment = (payment: PaymentWithDetails) => ({
+  id: payment.id,
+  enrollmentId: payment.enrollmentId,
+  transactionId: payment.transactionId,
+  amount: payment.amount,
+  status: payment.status.toLowerCase(),
+  createdAt: toDateText(payment.createdAt),
+  /** Null when the instructor deleted the course after the student cancelled. */
+  course: payment.enrollment.course,
+});
+
+/** One page of the student's own payments. */
+const getAllMine = async (studentId: string, query: PaymentQuery) => {
+  const { payments, meta } = await getPage(
+    { enrollment: { studentId } },
+    query
+  );
+  return { payments: payments.map(toPublicPayment), meta };
+};
+
+/** One page of everyone's payments, with the student. Only for admins. */
+const getAll = async (query: PaymentQuery) => {
+  const { payments, meta } = await getPage({}, query);
   return {
     payments: payments.map((payment) => ({
-      id: payment.id,
-      enrollmentId: payment.enrollmentId,
-      transactionId: payment.transactionId,
-      amount: payment.amount,
-      status: payment.status.toLowerCase(),
-      createdAt: toDateText(payment.createdAt),
-      /** Null when the instructor deleted the course after the student cancelled. */
-      course: payment.enrollment.course,
+      ...toPublicPayment(payment),
+      student: payment.enrollment.student,
     })),
-    meta: { page, limit: query.limit, total, totalPages },
+    meta,
   };
 };
 
@@ -221,4 +244,5 @@ export const PaymentService = {
   paymentChanged,
   handleWebhook,
   getAllMine,
+  getAll,
 };
