@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authRouter } from '../modules/auth/auth.route';
 import { categoryRouter } from '../modules/category/category.route';
 import { courseRouter } from '../modules/course/course.route';
+import { enrollmentRouter } from '../modules/enrollment/enrollment.route';
 import { instructorRouter } from '../modules/instructor/instructor.route';
 import { paymentRouter } from '../modules/payment/payment.route';
 import { userRouter } from '../modules/user/user.route';
@@ -20,6 +21,7 @@ const moduleRoutes: IModuleRoute[] = [
   { path: '/categories', route: categoryRouter },
   { path: '/courses', route: courseRouter },
   { path: '/instructors', route: instructorRouter },
+  { path: '/enrollments', route: enrollmentRouter },
   { path: '/payments', route: paymentRouter },
 ];
 
