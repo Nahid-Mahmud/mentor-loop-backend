@@ -39,6 +39,16 @@ const stateCookieOptions: CookieOptions = {
   path: '/api/v1/auth/google',
 };
 
+type LoginErrorCode =
+  'cancelled' | 'blocked' | 'google_failed' | 'google_unavailable';
+
+/** The browser is on a page of this server, so an error must send it back to the login page. */
+const redirectToLogin = (res: Response, code: LoginErrorCode) => {
+  const url = new URL('/login', envVariables.FRONTEND_URL);
+  url.searchParams.set('error', code);
+  res.redirect(url.toString());
+};
+
 const googleRoleSchema = z.enum(['student', 'instructor']).default('student');
 
 /** Sends the user to Google. */
@@ -48,12 +58,7 @@ export const startGoogleLogin = (
   next: NextFunction
 ) => {
   if (!isGoogleConfigured) {
-    return next(
-      new AppError(
-        StatusCodes.SERVICE_UNAVAILABLE,
-        'Google login is not available right now.'
-      )
-    );
+    return redirectToLogin(res, 'google_unavailable');
   }
 
   const role = googleRoleSchema.safeParse(req.query.role);
@@ -83,11 +88,7 @@ export const authenticateGoogle = (
   res: Response,
   next: NextFunction
 ) => {
-  const fail = (code: 'cancelled' | 'blocked' | 'google_failed') => {
-    const url = new URL('/login', envVariables.FRONTEND_URL);
-    url.searchParams.set('error', code);
-    res.redirect(url.toString());
-  };
+  const fail = (code: LoginErrorCode) => redirectToLogin(res, code);
 
   const savedState = req.cookies?.[STATE_COOKIE];
   res.clearCookie(STATE_COOKIE, stateCookieOptions);
