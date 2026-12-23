@@ -58,6 +58,19 @@ model AuthToken {
   @@map("auth_token")
 }
 
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  // Lowercase name, so "Data" and "data" cannot both exist
+  nameKey   String   @unique
+  // A short line of examples, shown on the home page
+  topics    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("category")
+}
+
 enum UserRole {
   STUDENT
   INSTRUCTOR
