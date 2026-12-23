@@ -32,6 +32,13 @@ const throwCategoryError = (error: unknown): never => {
         'This category no longer exists.'
       );
     }
+    // Courses still point to the record
+    if (error.code === 'P2003') {
+      throw new AppError(
+        StatusCodes.CONFLICT,
+        'This category has courses, so you cannot delete it.'
+      );
+    }
   }
   throw error;
 };
