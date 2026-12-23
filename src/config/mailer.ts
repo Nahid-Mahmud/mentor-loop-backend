@@ -14,7 +14,22 @@ const transporter = nodemailer.createTransport({
   secure: SMTP_PORT === 465,
   requireTLS: SMTP_PORT !== 465,
   auth: { user: SMTP_USER, pass: SMTP_PASS },
+  // In milliseconds. The defaults let a request wait for minutes.
+  connectionTimeout: 5_000,
+  greetingTimeout: 5_000,
+  socketTimeout: 10_000,
 });
+
+interface Email {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+export const sendEmail = async (email: Email) => {
+  await transporter.sendMail({ from: MAIL_FROM, ...email });
+};
 
 export const sendPasswordResetEmail = async (
   to: string,
@@ -23,8 +38,7 @@ export const sendPasswordResetEmail = async (
 ) => {
   const expiry = `${expiresAt.toISOString().slice(11, 16)} UTC`;
 
-  await transporter.sendMail({
-    from: MAIL_FROM,
+  await sendEmail({
     to,
     subject: 'Reset your MentorLoop password',
     text: `Open this link to set a new password:\n\n${resetUrl}\n\nThe link works once and expires at ${expiry}. If you did not ask for it, ignore this email.`,

@@ -8,6 +8,7 @@ import { callStripe, stripe } from '../../config/stripe';
 import { AppError } from '../../errors/AppError';
 import { toPageMeta, toPageRange } from '../../utils/query';
 import { toDateText } from '../course/course.service';
+import { sendEnrollmentEmails } from '../enrollment/enrollment.email';
 import type { PaymentQuery } from './payment.validation';
 
 type Session = Stripe.Checkout.Session;
@@ -20,6 +21,7 @@ const paymentChanged = () =>
 
 /**
  * Marks the payment and its enrollment as paid, if Stripe says the session is paid.
+ * Then emails the student and the instructor.
  * The webhook and the success page can both call this, so a second call changes nothing.
  * The session must come from Stripe, never from the browser.
  */
@@ -32,7 +34,7 @@ const markPaid = async (session: Session) => {
       ? session.payment_intent
       : (session.payment_intent?.id ?? session.id);
 
-  await prisma.$transaction(async (tx) => {
+  const paidEnrollmentId = await prisma.$transaction(async (tx) => {
     const [payment] = await tx.payment.updateManyAndReturn({
       where: { id: paymentId, status: 'PENDING' },
       data: { status: 'PAID', transactionId, checkoutSessionId: session.id },
@@ -42,7 +44,7 @@ const markPaid = async (session: Session) => {
         where: { id: payment.enrollmentId },
         data: { status: 'PAID' },
       });
-      return;
+      return payment.enrollmentId;
     }
 
     const existing = await tx.payment.findUnique({ where: { id: paymentId } });
@@ -52,7 +54,11 @@ const markPaid = async (session: Session) => {
         'Stripe took money for a payment that is not pending. Refund it by hand.'
       );
     }
+    return null;
   });
+
+  // Awaited, because Vercel can stop the function as soon as it replies.
+  if (paidEnrollmentId) await sendEnrollmentEmails(paidEnrollmentId);
 };
 
 /** Loads the payment's Checkout session, or null if there is none yet. */

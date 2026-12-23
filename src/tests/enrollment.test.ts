@@ -1,10 +1,17 @@
 import request from 'supertest';
 import type Stripe from 'stripe';
 import { app } from '../app';
+import { sendEmail } from '../config/mailer';
 import { prisma } from '../config/prisma';
 import { stripe as stripeOrNull } from '../config/stripe';
 import { clearDatabase, courseBody, logInAs } from './helpers';
 
+jest.mock('../config/mailer', () => ({
+  isMailerConfigured: true,
+  sendEmail: jest.fn(),
+}));
+
+const sendEmailMock = jest.mocked(sendEmail);
 const stripe = stripeOrNull as Stripe;
 const url = '/api/v1/enrollments';
 const courseLink = 'https://example.com/course';
@@ -75,6 +82,7 @@ const enrollAndPay = async (cookie = student) => {
 };
 
 beforeEach(async () => {
+  sendEmailMock.mockReset().mockResolvedValue(undefined);
   await clearDatabase();
   instructor = await logInAs('INSTRUCTOR');
   student = await logInAs('STUDENT', 'student@example.com', 'Sofia Marin');
@@ -297,6 +305,101 @@ describe('Payment', () => {
 
     expect(res.status).toBe(502);
     expect(res.text).not.toContain('API Key');
+  });
+});
+
+describe('Enrollment emails', () => {
+  const emailTo = (address: string) => {
+    const emails = sendEmailMock.mock.calls
+      .map(([email]) => email)
+      .filter(({ to }) => to === address);
+    expect(emails).toHaveLength(1);
+    return emails[0];
+  };
+
+  it('sends nothing until the student paid', async () => {
+    const id = await enrollId();
+    await checkout(id);
+    await confirm(id);
+
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it('tells the student and the instructor, without private details', async () => {
+    await enrollAndPay();
+    expect(sendEmailMock).toHaveBeenCalledTimes(2);
+
+    const toStudent = emailTo('student@example.com');
+    expect(toStudent.subject).toBe('You are enrolled in React basics');
+    const toInstructor = emailTo('INSTRUCTOR@example.com');
+    expect(toInstructor.subject).toBe('New enrollment in React basics');
+
+    for (const body of [toStudent.text, toStudent.html]) {
+      for (const detail of [
+        'Google Meet',
+        '4 January 2100',
+        'Monday and Wednesday, 7:00 PM UTC',
+        '8 sessions, 90 minutes each',
+        '$120',
+        'pi_cs_1',
+        `/dashboard/student/courses/${courseId}`,
+      ]) {
+        expect(body).toContain(detail);
+      }
+      expect(body).not.toContain(courseLink);
+    }
+    for (const body of [toInstructor.text, toInstructor.html]) {
+      for (const detail of [
+        'Sofia Marin',
+        '1 of 2',
+        '$120',
+        `/dashboard/instructor/students?course=${courseId}`,
+      ]) {
+        expect(body).toContain(detail);
+      }
+      expect(body).not.toContain('student@example.com');
+      expect(body).not.toContain(courseLink);
+    }
+  });
+
+  it('sends them once when Stripe and the success page both confirm', async () => {
+    const id = await enrollId();
+    await checkout(id);
+    const session = payOnStripe();
+    await Promise.all([sendWebhook(session), sendWebhook(session)]);
+    await confirm(id);
+
+    expect(sendEmailMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the payment and the other email when one email fails', async () => {
+    sendEmailMock.mockRejectedValueOnce(new Error('SMTP is down'));
+    const id = await enrollId();
+    await checkout(id);
+    payOnStripe();
+    const res = await confirm(id);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('paid');
+    expect(sendEmailMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows HTML in names and titles as text', async () => {
+    await prisma.user.updateMany({
+      where: { email: 'student@example.com' },
+      data: { name: '<img src=x>' },
+    });
+    await prisma.course.update({
+      where: { id: courseId },
+      data: { title: 'R&D <b>basics</b>' },
+    });
+    await enrollAndPay();
+
+    for (const [{ html }] of sendEmailMock.mock.calls) {
+      expect(html).not.toMatch(/<img|<b>/);
+      expect(html).toContain('&lt;img src=x&gt;');
+      expect(html).toContain('R&amp;D &lt;b&gt;basics&lt;/b&gt;');
+    }
   });
 });
 

@@ -18,7 +18,7 @@ interface EnvVariables {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_CALLBACK_URL: string;
-  // Password reset emails are off until all of these are set
+  // Password reset and enrollment emails are off until all of these are set
   SMTP_HOST?: string;
   SMTP_PORT: number;
   SMTP_USER?: string;

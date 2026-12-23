@@ -30,5 +30,7 @@ process.env.FORGET_PASSWORD_TOKEN_JWT_EXPIRATION = '10m';
 process.env.BCRYPT_SALT_ROUNDS = '4';
 process.env.GOOGLE_CLIENT_ID = 'test-client-id';
 process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
+// Empty, so the mailer is off unless a test mocks it.
+process.env.SMTP_HOST = '';
 process.env.STRIPE_SECRET_KEY = 'sk_test_fake';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_fake';
