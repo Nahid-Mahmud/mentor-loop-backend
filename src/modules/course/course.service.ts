@@ -3,6 +3,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import StatusCodes from 'http-status-codes';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../errors/AppError';
+import { escapeSearch, toPageMeta, toPageRange } from '../../utils/query';
 import {
   labelsOf,
   levels,
@@ -130,8 +131,7 @@ const sortOrders = {
 
 /** One page of the courses that match every filter. */
 const getAll = async (query: CourseQuery) => {
-  // In a database search, % and _ match any text. The backslash makes them normal characters.
-  const contains = query.search.replace(/[\\%_]/g, '\\$&');
+  const contains = escapeSearch(query.search);
   const where: Prisma.CourseWhereInput = {
     ...publicCourseFilter,
     ...(query.category && { categoryId: query.category }),
@@ -144,11 +144,7 @@ const getAll = async (query: CourseQuery) => {
     }),
   };
 
-  const total = await prisma.course.count({ where });
-  const totalPages = Math.max(1, Math.ceil(total / query.limit));
-  // A page past the end shows the last page.
-  const page = Math.min(query.page, totalPages);
-
+  const meta = toPageMeta(await prisma.course.count({ where }), query);
   const courses = await prisma.course.findMany({
     where,
     include: withInstructor,
@@ -158,14 +154,10 @@ const getAll = async (query: CourseQuery) => {
       { createdAt: 'asc' },
       { id: 'asc' },
     ],
-    skip: (page - 1) * query.limit,
-    take: query.limit,
+    ...toPageRange(meta),
   });
 
-  return {
-    courses: courses.map(toPublicCourse),
-    meta: { page, limit: query.limit, total, totalPages },
-  };
+  return { courses: courses.map(toPublicCourse), meta };
 };
 
 /** One course for its public page, with the instructor's profile. */
