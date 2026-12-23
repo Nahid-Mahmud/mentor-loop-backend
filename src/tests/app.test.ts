@@ -32,7 +32,7 @@ describe('App', () => {
 
 describe('Database', () => {
   afterAll(async () => {
-    await prisma.auth.deleteMany({ where: { email } });
+    await prisma.user.deleteMany({ where: { email } });
     await prisma.$disconnect();
   });
 
@@ -45,17 +45,12 @@ describe('Database', () => {
     expect(`/${row.name}`).toBe(testDatabase);
   });
 
-  it('creates and reads an auth record with its user', async () => {
-    await prisma.auth.create({
-      data: { email, user: { create: { name: 'Test Student' } } },
-    });
+  it('creates and reads a user', async () => {
+    await prisma.user.create({ data: { email, name: 'Test Student' } });
 
-    const auth = await prisma.auth.findUnique({
-      where: { email },
-      include: { user: true },
-    });
+    const user = await prisma.user.findUnique({ where: { email } });
 
-    expect(auth?.user).toMatchObject({
+    expect(user).toMatchObject({
       name: 'Test Student',
       role: 'STUDENT',
       isBlocked: false,
