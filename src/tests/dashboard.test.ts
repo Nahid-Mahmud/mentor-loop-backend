@@ -133,6 +133,7 @@ describe('GET /users', () => {
         id: expect.any(String),
         name: 'Sofia Marin',
         email: 'student@example.com',
+        photoUrl: null,
         role: 'student',
         isBlocked: false,
         joinedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),

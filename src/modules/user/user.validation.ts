@@ -19,6 +19,16 @@ export const userQuerySchema = z.object({
 
 export type UserQuery = z.infer<typeof userQuerySchema>;
 
+export const updateMeSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter your name.')
+    .max(100, 'Use 100 characters or fewer.'),
+});
+
+export type UpdateMeInput = z.infer<typeof updateMeSchema>;
+
 export const changeRoleSchema = z.object({ role });
 
 export const blockUserSchema = z.object({ isBlocked: z.boolean() });

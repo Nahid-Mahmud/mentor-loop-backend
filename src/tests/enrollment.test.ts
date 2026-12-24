@@ -535,7 +535,11 @@ describe('Reviews', () => {
         rating: 5,
         comment: review.comment,
         createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-        student: { id: expect.any(String), name: 'Sofia Marin' },
+        student: {
+          id: expect.any(String),
+          name: 'Sofia Marin',
+          photoUrl: null,
+        },
       },
     ]);
 

@@ -84,6 +84,7 @@ describe('POST /auth/register', () => {
       id: expect.any(String),
       name: 'Sofia Marin',
       email,
+      photoUrl: null,
       role: 'instructor',
       isBlocked: false,
       joinedAt: new Date().toISOString().slice(0, 10),

@@ -35,6 +35,7 @@ describe('GET /instructors', () => {
       {
         id: expect.any(String),
         name: 'Test User',
+        photoUrl: null,
         ...profile,
         courses: [expect.objectContaining({ title: 'React basics' })],
       },

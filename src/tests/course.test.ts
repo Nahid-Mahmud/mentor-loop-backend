@@ -227,6 +227,7 @@ describe('GET /courses/:id', () => {
       instructor: {
         id: expect.any(String),
         name: 'Farhana Rahman',
+        photoUrl: null,
         expertise: '',
         bio: '',
       },

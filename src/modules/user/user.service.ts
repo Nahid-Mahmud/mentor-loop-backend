@@ -1,17 +1,19 @@
 import type { Prisma, User } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import StatusCodes from 'http-status-codes';
+import { uploadProfilePhoto } from '../../config/cloudinary';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../errors/AppError';
 import type { TokenPayload } from '../../utils/jwt';
 import { escapeSearch, toPageMeta, toPageRange } from '../../utils/query';
-import type { UserQuery } from './user.validation';
+import type { UpdateMeInput, UserQuery } from './user.validation';
 
 /** The user as the server keeps it in `req.user`. Leaves out the password hash. */
 export const toSessionUser = (user: User): Express.User => ({
   id: user.id,
   email: user.email,
   name: user.name,
+  photoUrl: user.photoUrl,
   role: user.role,
   isBlocked: user.isBlocked,
   tokenVersion: user.tokenVersion,
@@ -23,6 +25,7 @@ export const toPublicUser = (user: Express.User) => ({
   id: user.id,
   name: user.name,
   email: user.email,
+  photoUrl: user.photoUrl,
   role: user.role.toLowerCase(),
   isBlocked: user.isBlocked,
   joinedAt: user.createdAt.toISOString().slice(0, 10),
@@ -53,6 +56,21 @@ const getUserFromToken = async (token: TokenPayload): Promise<Express.User> => {
 
   assertNotBlocked(user);
   return toSessionUser(user);
+};
+
+/** Changes the user's own name. Without a new photo, the current one stays. */
+const updateMe = async (
+  id: string,
+  { name }: UpdateMeInput,
+  photo?: Express.Multer.File
+) => {
+  const photoUrl = photo && (await uploadProfilePhoto(id, photo.buffer));
+  const user = await prisma.user.update({
+    where: { id },
+    // Prisma skips a field that is undefined.
+    data: { name, photoUrl },
+  });
+  return toPublicUser(user);
 };
 
 /** One page of the users that match the search and the role, newest first. */
@@ -110,4 +128,9 @@ const updateOther = async (
   return toPublicUser(user);
 };
 
-export const UserService = { getUserFromToken, getAll, updateOther };
+export const UserService = {
+  getUserFromToken,
+  updateMe,
+  getAll,
+  updateOther,
+};

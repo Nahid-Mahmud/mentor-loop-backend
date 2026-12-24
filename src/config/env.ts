@@ -27,6 +27,10 @@ interface EnvVariables {
   // Payments are off until the key is set. The webhook also needs its secret
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  // Photo uploads are off until all three are set
+  CLOUDINARY_CLOUD_NAME?: string;
+  CLOUDINARY_API_KEY?: string;
+  CLOUDINARY_API_SECRET?: string;
   LOG_LEVEL?:
     'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
 }
@@ -96,6 +100,9 @@ const loadEnvVariable = (): EnvVariables => {
     MAIL_FROM: process.env.MAIL_FROM,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
     LOG_LEVEL: process.env.LOG_LEVEL as EnvVariables['LOG_LEVEL'],
   };
 };

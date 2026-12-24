@@ -16,6 +16,8 @@ model User {
   // Every JWT holds this number. Increasing it logs the user out everywhere
   tokenVersion    Int          @default(0)
   name            String
+  // On Cloudinary. Empty until the user adds a photo
+  photoUrl        String?
   role            UserRole     @default(STUDENT)
   isBlocked       Boolean      @default(false)
   // Shown on instructor profiles

@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import StatusCodes from 'http-status-codes';
+import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import {
   PrismaClientKnownRequestError,
@@ -383,6 +384,17 @@ const globalErrorHandler = (
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     message = err.message;
+  } else if (err instanceof MulterError) {
+    const isTooLarge = err.code === 'LIMIT_FILE_SIZE';
+    statusCode = isTooLarge
+      ? StatusCodes.REQUEST_TOO_LONG
+      : StatusCodes.BAD_REQUEST;
+    message = isTooLarge ? 'This file is too large.' : err.message;
+    errorDetails = {
+      type: 'UploadError',
+      code: err.code,
+      details: err.field,
+    };
   } else if (err instanceof ZodError) {
     statusCode = StatusCodes.BAD_REQUEST;
     message = err.issues

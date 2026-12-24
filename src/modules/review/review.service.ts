@@ -11,7 +11,7 @@ import type { ReviewInput } from './review.validation';
 
 /** Loads only the parts of the student that everyone may see. */
 const withStudent = {
-  student: { select: { id: true, name: true } },
+  student: { select: { id: true, name: true, photoUrl: true } },
 } satisfies Prisma.ReviewInclude;
 
 const toPublicReview = (

@@ -166,18 +166,31 @@ const getOne = async (id: string) => {
     where: { id, ...publicCourseFilter },
     include: {
       instructor: {
-        select: { id: true, name: true, expertise: true, bio: true },
+        select: {
+          id: true,
+          name: true,
+          photoUrl: true,
+          expertise: true,
+          bio: true,
+        },
       },
     },
   });
   if (!course) throw courseNotFound();
 
-  const { id: instructorId, name, expertise, bio } = course.instructor;
+  const {
+    id: instructorId,
+    name,
+    photoUrl,
+    expertise,
+    bio,
+  } = course.instructor;
   return {
     ...toPublicCourse(course),
     instructor: {
       id: instructorId,
       name,
+      photoUrl,
       expertise: expertise ?? '',
       bio: bio ?? '',
     },

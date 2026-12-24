@@ -7,6 +7,7 @@ declare global {
       id: string;
       email: string;
       name: string;
+      photoUrl: string | null;
       role: UserRole;
       isBlocked: boolean;
       tokenVersion: number;

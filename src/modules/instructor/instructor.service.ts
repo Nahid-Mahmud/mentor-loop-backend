@@ -7,11 +7,13 @@ import type { ProfileInput } from './instructor.validation';
 const toProfile = ({
   id,
   name,
+  photoUrl,
   expertise,
   bio,
-}: Pick<User, 'id' | 'name' | 'expertise' | 'bio'>) => ({
+}: Pick<User, 'id' | 'name' | 'photoUrl' | 'expertise' | 'bio'>) => ({
   id,
   name,
+  photoUrl,
   expertise: expertise ?? '',
   bio: bio ?? '',
 });
