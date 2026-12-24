@@ -32,6 +32,8 @@ process.env.GOOGLE_CLIENT_ID = 'test-client-id';
 process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
 // Empty, so the mailer is off unless a test mocks it.
 process.env.SMTP_HOST = '';
+// Empty, so logins in tests need no captcha.
+process.env.RECAPTCHA_SECRET_KEY = '';
 process.env.STRIPE_SECRET_KEY = 'sk_test_fake';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_fake';
 process.env.CLOUDINARY_CLOUD_NAME = 'test-cloud';

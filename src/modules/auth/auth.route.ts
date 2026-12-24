@@ -13,12 +13,14 @@ import {
   registerSchema,
   resetPasswordSchema,
 } from './auth.validation';
+import { verifyCaptcha } from '../../middlewares/verifyCaptcha';
 
 export const authRouter: Router = Router();
 
 authRouter.post(
   '/register',
   rateLimiter({ limit: 30 }),
+  verifyCaptcha,
   validateRequest({ body: registerSchema }),
   AuthController.register
 );
@@ -26,6 +28,7 @@ authRouter.post(
 authRouter.post(
   '/login',
   rateLimiter({ limit: 10, perEmail: true, onlyFailedAttempts: true }),
+  verifyCaptcha,
   validateRequest({ body: loginSchema }),
   authenticateLocal,
   AuthController.login
@@ -44,6 +47,7 @@ authRouter.post('/logout', AuthController.logout);
 authRouter.post(
   '/forgot-password',
   rateLimiter({ limit: 5, perEmail: true }),
+  verifyCaptcha,
   validateRequest({ body: forgotPasswordSchema }),
   AuthController.forgotPassword
 );

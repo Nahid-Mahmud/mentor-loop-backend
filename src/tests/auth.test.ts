@@ -2,6 +2,7 @@ import type { UserRole } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { app } from '../app';
+import envVariables from '../config/env';
 import { sendPasswordResetEmail } from '../config/mailer';
 import passport from '../config/passport';
 import { prisma } from '../config/prisma';
@@ -61,6 +62,27 @@ beforeEach(async () => {
 afterAll(async () => {
   await prisma.user.deleteMany();
   await prisma.$disconnect();
+});
+
+describe('captcha', () => {
+  beforeEach(() => {
+    envVariables.RECAPTCHA_SECRET_KEY = 'test-secret';
+  });
+  afterEach(() => {
+    envVariables.RECAPTCHA_SECRET_KEY = '';
+  });
+
+  it.each(['register', 'login', 'forgot-password'])(
+    'rejects /auth/%s without a captcha token',
+    async (route) => {
+      const res = await request(app)
+        .post(`${api}/auth/${route}`)
+        .send({ email, password });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe('Complete the captcha.');
+    }
+  );
 });
 
 describe('POST /auth/register', () => {

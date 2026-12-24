@@ -31,6 +31,7 @@ interface EnvVariables {
   CLOUDINARY_CLOUD_NAME?: string;
   CLOUDINARY_API_KEY?: string;
   CLOUDINARY_API_SECRET?: string;
+  RECAPTCHA_SECRET_KEY?: string;
   LOG_LEVEL?:
     'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
 }
@@ -104,6 +105,7 @@ const loadEnvVariable = (): EnvVariables => {
     CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
     LOG_LEVEL: process.env.LOG_LEVEL as EnvVariables['LOG_LEVEL'],
+    RECAPTCHA_SECRET_KEY: process.env.RECAPTCHA_SECRET_KEY,
   };
 };
 
