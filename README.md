@@ -101,13 +101,15 @@ curl http://localhost:5000/api/v1/courses
 
 ### Demo Accounts
 
-`pnpm db:seed` creates these accounts with the password from `DEMO_PASSWORD`. Running it again resets them.
+Use these accounts to try the [live app](https://mentor-loop.nahid-mahmud.xyz). The password for all three is `Demo-311ea7b7`.
 
 | Role       | Email                    |
 | :--------- | :----------------------- |
 | Admin      | `admin@example.com`      |
 | Instructor | `instructor@example.com` |
 | Student    | `student@example.com`    |
+
+On a local setup, `pnpm db:seed` creates the same accounts with the password from `DEMO_PASSWORD` in your `.env`. Set `DEMO_PASSWORD=Demo-311ea7b7` to use the same password as the live app. Running the command again resets the accounts.
 
 ## Environment Variables
 
